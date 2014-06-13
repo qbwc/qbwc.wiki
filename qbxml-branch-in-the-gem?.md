@@ -1,0 +1,1 @@
+It's recommended that we use the code in the qbxml branch. But installing the qbwc gem gives me the code in the master branch. When will the code in the qbxml branch be added to the gem?
