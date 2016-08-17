@@ -1,4 +1,4 @@
-# You are about to enbark on a terrible journey.  
+# You are about to embark on a terrible journey.  
 
 ## Take these tools.  
 
