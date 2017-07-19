@@ -1,4 +1,4 @@
-### This has been shamelessly copied from [http://www.consolibyte.com](http://www.consolibyte.com/docs/index.php/QuickBooks_Web_Connector_Overview)  But there site has gotten funky
+### This has been shamelessly copied from [http://www.consolibyte.com](http://www.consolibyte.com/docs/index.php/QuickBooks_Web_Connector_Overview)  But their site has gotten funky
 ## Contents
 * QuickBooks Web Connector Overview
 * Open-Source Web Connector Frameworks
