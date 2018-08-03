@@ -49,23 +49,37 @@ COMPUTER 2:
 The Web Connector is installed on the machine running QuickBooks. You tell it where it can reach your web application and it then goes through a process as follows when you tell it to start:
 
 
-``` // Web Connector asks your SOAP service to authenticate
-Web Connector => SOAP server:   authenticate with the username "xyz" and the password "bla" (authenticate)
-    If authentication is successful, the SOAP server returns a ticket value and the process continues
+``` 
+// Web Connector asks your SOAP service to authenticate
+Web Connector => SOAP server:   authenticate with the username "xyz" and 
+    the password "bla" (authenticate)
+    If authentication is successful, the SOAP server returns a ticket value 
+    and the process continues
+
 // Web Connector asks for something to do
-Web Connector => SOAP server:   hey SOAP server, what do you have for me to do?  (sendRequestXML)
+Web Connector => SOAP server:   hey SOAP server, what do you have for me to do?  
+    (sendRequestXML)
     SOAP server generates and returns a qbXML request
+
 // Web Connector relays that request to QuickBooks, and receives a response from QuickBooks
-Web Connector => QuickBooks:    hey QuickBooks, the SOAP server gave me this request, can you please process it? 
+Web Connector => QuickBooks:    hey QuickBooks, the SOAP server gave me this request, 
+    can you please process it? 
     QuickBooks processes the request, and returns a response to the Web Connector
+
 // Web Connector relays the response from QuickBooks back to the SOAP server
-Web Connector => SOAP server:   hey SOAP server, here is the response for that last request from QuickBooks (receiveResponseXML)
-    SOAP server processes the response, handling any errors and doing whatever with the response
-    SOAP server returns a percentage done, if it's less than 100%, this process continues... 
+Web Connector => SOAP server:   hey SOAP server, here is the response for that last 
+    request from QuickBooks (receiveResponseXML)
+    SOAP server processes the response, handling any errors and doing whatever with 
+    the response
+    SOAP server returns a percentage done, if it's less than 100%, 
+    this process continues... 
+
 // The process starts over, with the Web Connector asking the SOAP server for the next request... 
-Web Connector => SOAP server:   hey SOAP server, what else do you have for me to do? (sendRequestXML)
+Web Connector => SOAP server:   hey SOAP server, what else do you have for me to do? 
+    (sendRequestXML)
     SOAP server generates and returns a qbXML request 
-... and so on and so forth ...```
+... and so on and so forth ...
+```
 
 All of the logic is held within your application. Your application is responsible for building qbXML requests, and handling the qbXML responses that QuickBooks sends back.
 
@@ -87,57 +101,86 @@ The Web Connector connects to your SOAP server, sending clientVersion(), you can
 string serverVersion()
 The Web Connector connects to your SOAP server, sending serverVersion(), you can ignore this call for now.
 
-3. array authenticate(string strUserName, string strPassword)
+1.  array authenticate(string strUserName, string strPassword)
 
 The Web Connector connects to your SOAP server, sending authenticate().
 
 You should check the username and password sent to ensure the username and password are valid (you should be storing a list of valid usernames/passwords somewhere on your server). If the username and password are invalid, send back an array:
 
+```
 array(
 
- ,       // a session ID/ticket would normally go here, but since it's not a valid login, we don't have one
- 'nvu',    // for non-valid username
-) If the username and password are valid, you need to generate a session ID (a “ticket”) and store this ticket in your database. Every subsequent call to the Web Connector methods will include this ticket string, and you'll check to ensure the ticket is valid on every subsequent call.
+    ,           // a session ID/ticket would normally go here, but since it's not a 
+                // valid login, we don't have one
+    'nvu',      // for non-valid username
+) 
+```
+
+If the username and password are valid, you need to generate a session ID (a “ticket”) and store this ticket in your database. Every subsequent call to the Web Connector methods will include this ticket string, and you'll check to ensure the ticket is valid on every subsequent call.
 
 You should then check to see if there is anything to do. You should be maintaining a queue of things to do within your SOAP server. If there is *nothing* to do, you should return this array:
 
+```
 array(
 
  'a valid ticket string goes here',    // send the session ID/ticket here
  'none',                               // indicates that the login was valid, but there's nothing to do
-) If there is *something* to do, then you should return this array:
+) 
+```
 
+If there is **something** to do, then you should return this array:
+
+```
 array(
 
  'a valid ticket string goes here',   // send the session ID/ticket here
  'C:/path/to/your/company/file.QBW',  // you can send *either* an empty string to use the currently open QuickBooks company file, or specify a specific company file to use by sending the full path to that company file
  '10',                                // this is *optional*, you may send an empty string or an integer indicating the number of minutes to wait before doing the next update
  '120',                               // this is *optional*, you may send an empty string or an integer indicating the minimum number of seconds the web connector should allow between update sessions
-) Here is what the actual SOAP XML requests and responses should look like:
+) 
+```
 
-Example SOAP Request and SOAP Response for authenticate() 4. string sendRequestXML(string ticket, string strHCPResponse, string strCompanyFileName, string qbXMLCountry, int qbXMLMajorVers, int qbXMLMinorVer)
+Here is what the actual SOAP XML requests and responses should look like:
+
+Example SOAP Request and SOAP Response for authenticate() 
+
+1.  string sendRequestXML(string ticket, string strHCPResponse, string strCompanyFileName, string qbXMLCountry, int qbXMLMajorVers, int qbXMLMinorVer)
 
 If the previous call to authenticate() succeeded *and* there were things to do in the queue, the Web Connector will call this method. You will receive as parameters:
 
- string ticket                The ticket string you returned from authenticate(). You should use this to check and ensure the session is still valid. 
- 
- string strHCPResponse        This will be a big XML document with all sorts of information about your company file
- string strCompanyFileName    The full file path of the company, i.e. C:/path/to/company/file.QBW
- string qbXMLCountry 
 
- integer qbXMLMajorVers       Maximum qbXML major version supported, example: If QuickBooks supports qbXML version 6.1, this will be 6. 
- integer qbXMLMinorVers       Maximum qbXML minor version supported, example: If QuickBooks supports qbXML version 6.1, this will be 1.
+ ```
+ string ticket                The ticket string you returned from authenticate(). 
+                                You should use this to check and ensure the session is still valid.
+ 
+ string strHCPResponse        This will be a big XML document with all sorts of information about 
+                                your company file
+ 
+ string strCompanyFileName    The full file path of the company, i.e. C:/path/to/company/file.QBW
+ 
+ string qbXMLCountry
+ 
+ integer qbXMLMajorVers       Maximum qbXML major version supported, example: 
+                                If QuickBooks supports qbXML version 6.1, this will be 6.
+ 
+ integer qbXMLMinorVers       Maximum qbXML minor version supported, example: 
+                                If QuickBooks supports qbXML version 6.1, this will be 1.
+ ```
+ 
 You should check your internal queue of things to do, and pull the next item out of the queue. You should return a valid qbXML XML request for that queue item as a string.
 
 Here is what the actual SOAP XML requests and responses should look like:
 
-Example SOAP Request and SOAP Response for sendRequestXML() 5. integer receiveResponseXML(string ticket, string response, string hresult, string message)
+Example SOAP Request and SOAP Response for sendRequestXML() 
+
+1. integer receiveResponseXML(string ticket, string response, string hresult, string message)
 
 The Web Connector will now pass you a qbXML response to the last qbXML request that was issued.
 
 You should do whatever necessary with the qbXML response, and then return an integer indicating the progress made so far during this session.
 
-If an error has occurred within the SOAP server, return a -1. The Web Connector will next call connectionError().
+If an error has occurred within the SOAP server, return  
+a. The Web Connector will next call connectionError().
 
 If there are no more items in the queue, return a 100 (100% finished). The Web Connector will next call closeConnection().
 
@@ -147,13 +190,13 @@ Here is what the actual SOAP XML requests and responses should look like:
 
 Example SOAP Request and SOAP Response for receiveResponseXML() 6. string connectionError(string ticket, string hresult, string message)
 
-This method will *only* get called if some sort of error occurs.
+This method will **only** get called if some sort of error occurs.
 
 Here is what the actual SOAP XML requests and responses should look like:
 
 Example SOAP Request and SOAP Response for connectionError() 7. string getLastError(string ticket)
 
-This method will *only* get called if some sort of error occurs.
+This method will **only** get called if some sort of error occurs.
 
 Here is what the actual SOAP XML requests and responses should look like:
 
@@ -186,35 +229,68 @@ You can get away without having a third-party SSL certificate by:
 
 Not using an SSL certificate at all and using a domain name which contains the string 'localhost' in it: If you edit your 'hosts' file on Windows, you can tell Windows that, for instance, 'localhost2' points to the IP address of your server. As long as the Web Connector sees that your domain name has the string 'localhost' in it, then it will not require an SSL certificate. Do not use just 'localhost', use something like 'localhost2' or 'localhost-really-this-other-machine'. The name 'localhost' is reserved and always points back to the machine itself.
 
-OR
+**OR**
 
 Using a self-signed SSL certificate, and importing the certificate and CA certificate. See here: Self-Signed Certificates with the Web Connector Example .QWC File
 
 QuickBooks Web Connector .QWC files are actually just plain text files (XML) with a .QWC file extension. You can edit .QWC files using Windows Notepad or any other text editor.
 
-<?xml version="1.0"?> <QBWCXML> <AppName>QuickBooks Integrator</AppName> <AppID></AppID> <AppURL>https://secure.domain.com/quickbooks/server.php</AppURL> <AppDescription></AppDescription> <AppSupport>http://www.domain.com/quickbooks/support.php</AppSupport> <UserName>username</UserName> <OwnerID>{90A44FB7-33D9-4815-AC85-AC86A7E7D1EB}</OwnerID> <FileID>{57F3B9B6-86F1-4FCC-B1FF-967DE1813D20}</FileID> <QBType>QBFS</QBType> <Scheduler> <RunEveryNMinutes>2</RunEveryNMinutes> </Scheduler> <IsReadOnly>false</IsReadOnly> </QBWCXML>
+```
+<?xml version="1.0"?>
+<QBWCXML> 
+    <AppName>QuickBooks Integrator</AppName> 
+    <AppID></AppID> 
+    <AppURL>https://secure.domain.com/quickbooks/server.php</AppURL> 
+    <AppDescription></AppDescription> 
+    <AppSupport>http://www.domain.com/quickbooks/support.php</AppSupport> 
+    <UserName>username</UserName> 
+    <OwnerID>{90A44FB7-33D9-4815-AC85-AC86A7E7D1EB}</OwnerID> 
+    <FileID>{57F3B9B6-86F1-4FCC-B1FF-967DE1813D20}</FileID> 
+    <QBType>QBFS</QBType> 
+    <Scheduler> 
+    <RunEveryNMinutes>2</RunEveryNMinutes> 
+    </Scheduler> 
+    <IsReadOnly>false</IsReadOnly> 
+</QBWCXML>
+```
+##.QWC File Notes ##
 
-## .QWC File Notes
-<AppName> This is displayed to the user in the Web Connector GUI <AppSupport>…</AppSupport> Must contain a valid URL to a valid page which returns a 200 OK HTTP response when visited. <AppURL>…</AppURL> Must contain a valid URL to your SOAP server, https://... if it's remote, http://localhost/… if it's local. <FileID>…</FileID> You can make this up as long as it follows the GUID format (uppercase HEX chars only!): {6904A826-7368-11DC-8317-F7AD55D89593}. It has something to do with DataExt elements; most simple integrations can just make this up. <OwnerID>…</OwnerID> Same as above <QBType>…</QBType> Specifies the type of Quickbooks you want to connect to with the web connector (ie “QBFS” or “QBPOS”) <Scheduler>…</Scheduler> This is an optional element, use this to schedule the Web Connector to run every so often automatically <IsReadOnly>…</IsReadOnly> If you set this to true, your application will not be able to add, modify, or delete data in QuickBooks. See Also
+`<AppName>...<\AppName>` This is displayed to the user in the Web Connector GUI  
+`<AppSupport>…</AppSupport>` Must contain a valid URL to a valid page which returns a 200 OK HTTP response when visited.  
+`<AppURL>…</AppURL>` Must contain a valid URL to your SOAP server, https://... if it's remote, http://localhost/… if it's local.   
+`<FileID>…</FileID>` You can make this up as long as it follows the GUID format (uppercase HEX chars only!): {6904A826-7368-11DC-8317-F7AD55D89593}. It has something to do with DataExt elements; most simple integrations can just make this up.  
+`<OwnerID>…</OwnerID>` Same as above  
+`<QBType>…</QBType>` Specifies the type of Quickbooks you want to connect to with the web connector (ie “QBFS” or “QBPOS”)  
+`<Scheduler>…</Scheduler>` This is an optional element, use this to schedule the Web Connector to run every so often automatically  
+`<IsReadOnly>…</IsReadOnly>` If you set this to true, your application will not be able to add, modify, or delete data in QuickBooks. See Also: 
 
-Using a self-signed certificate and importing the certificate and CA certificate.
+* Using a self-signed certificate and importing the certificate and CA certificate.  
+
 Can the Web Connector exchange data if QuickBooks is *not* open?
 Yes, the Web Connector *can* exchange data when QuickBooks is not open if:
 
-When you initially install the application, you tell it to allow access even if QuickBooks is not open *and* For QuickBooks Pro, Premier, or Enterprise: You specify the full path to your company file (e.g.: C:/path/to/company/file.QBW) in the response from the authenticate() web service method. For QuickBooks Point-of-Sale: You must specify the connection string (e.g.: Computer Name=qbposserver;Company Data=My Company;Version=9) in the response from the authenticate() web service method. If you don't know this, the “POS SDK Test” utility included with the QuickBooks POS SDK can generate this for you. Note that the above comments apply only after you've initially set up the connection. The very first time you add your .QWC file to QuickBooks, you MUST have QuickBooks open.
+When you initially install the application, you tell it to allow access even if QuickBooks is not open **and** For QuickBooks Pro, Premier, or Enterprise: You specify the full path to your company file  
+(e.g.: C:/path/to/company/file.QBW) in the response from the authenticate() web service method.  
+For QuickBooks Point-of-Sale: You must specify the connection string  
+(e.g.: Computer Name=qbposserver;Company Data=My Company;Version=9)  
+in the response from the authenticate() web service method.  
+If you don't know this, the “POS SDK Test” utility included with the QuickBooks POS SDK can generate this for you.  
+Note that the above comments apply only after you've initially set up the connection.  
+The very first time you add your .QWC file to QuickBooks, you MUST have QuickBooks open.
 
 ## Setting the Web Connector to use VERBOSE logging mode
 You can do this by:
 
-Exit the Web Connector
-Running regedit (Start > Run > regedit.exe)
-Navigating to: \HKEY_CURRENT_USER\Software\Intuit\QBWebConnector
-Change the 'Level' key to VERBOSE
-Start the Web Connector, and run your sync
-Where does the Web Connector store data?
-In the Windows Registry here: My Computer/HKEY_CURRENT_USER/Software/Intuit/QBWebConnector/
+Exit the Web Connector  
+Running regedit (Start > Run > regedit.exe)  
+Navigating to: \HKEY_CURRENT_USER\Software\Intuit\QBWebConnector  
+Change the 'Level' key to VERBOSE  
+Start the Web Connector, and run your sync  
+Where does the Web Connector store data?  
+In the Windows Registry here: My Computer/HKEY_CURRENT_USER/Software/Intuit/QBWebConnector/  
 
-## What Should I do with the Web Connector Responses?
+## What Should I do with the Web Connector Responses?  
+
 When you get a response back from the Web Connector, at the very least you probably want to:
 
 Check for any errors that occurred, and handle them appropriately Store the returned QuickBooks ListID, TxnID, or FullName element for use in future requests How Long Can I Spend Processing QuickBooks Responses?
@@ -226,17 +302,19 @@ It is not unusual to encounter this time limit when transferring and/or processi
 You can find some examples of using iterators to in qbXML requests on the QuickBooks qbXML Examples page.
 
 ## Does the Web Connector Require a Separate License / QuickBooks User?
+
 Nope, it *does not* count as a separate QuickBooks user, so even if you only have a single-user license, you can still use the Web Connector. Multiple user support in QuickBooks is just for letting multiple users access a single QuickBooks Company data file over a LAN (or on the same PC at the same time). In the Enterprise Edition, you can also set different permissions for different users.
 
 ## What Does "Unique OwnerID/FileID Required" mean?
+
 Each application that accesses QuickBooks uses a unique OwnerID/FileID combination to attach to QuickBooks. If you get this error message, and you're really, really, super, 100% sure that you don't already have the application installed in the Web Connector (is it under a different Windows user account? are you sure it's not in the Web Connector already?), you can get around this error message by:
 
-Open Notepad
-File > Open
-Change the 'Files of Type' drop-down to 'All Files'
-Choose your .QWC file
-Change a single character in the OwnerID string, and a single character in the FileID string. You can change any of the 0-9, A-F characters to any other character in the range 0-9, A-F. It does not matter which character you change. If the rest of the characters are lowercase, make it lowercase. If the rest of the characters are UPPERCASE, make your new character UPPERCASE.
-File > Save
-Re-load the modified file into the Web Connector
+Open Notepad  
+File > Open  
+Change the 'Files of Type' drop-down to 'All Files'  
+Choose your .QWC file  
+Change a single character in the OwnerID string, and a single character in the FileID string. You can change any of the 0-9, A-F characters to any other character in the range 0-9, A-F. It does not matter which character you change. If the rest of the characters are lowercase, make it lowercase. If the rest of the characters are UPPERCASE, make your new character UPPERCASE.  
+File > Save  
+Re-load the modified file into the Web Connector  
 ## Can the Web Connector run as a Windows Service
 No.
