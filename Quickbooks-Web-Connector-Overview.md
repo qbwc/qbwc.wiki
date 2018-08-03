@@ -38,8 +38,9 @@ The Web Connector is the only Intuit-supported solution to integrating with Quic
 
 COMPUTER 1:
 
- - Your web server (Apache + PHP, Tomcat + Java, IIS + ASP .NET, etc.)
+- Your web server (Apache + PHP, Tomcat + Java, IIS + ASP .NET, etc.)
 - A web service (SOAP server) that you create
+
 COMPUTER 2:
 
 - QuickBooks
@@ -48,7 +49,7 @@ COMPUTER 2:
 The Web Connector is installed on the machine running QuickBooks. You tell it where it can reach your web application and it then goes through a process as follows when you tell it to start:
 
 
- // Web Connector asks your SOAP service to authenticate
+``` // Web Connector asks your SOAP service to authenticate
 Web Connector => SOAP server:   authenticate with the username "xyz" and the password "bla" (authenticate)
     If authentication is successful, the SOAP server returns a ticket value and the process continues
 // Web Connector asks for something to do
@@ -64,7 +65,7 @@ Web Connector => SOAP server:   hey SOAP server, here is the response for that l
 // The process starts over, with the Web Connector asking the SOAP server for the next request... 
 Web Connector => SOAP server:   hey SOAP server, what else do you have for me to do? (sendRequestXML)
     SOAP server generates and returns a qbXML request 
-... and so on and so forth ...
+... and so on and so forth ...```
 
 All of the logic is held within your application. Your application is responsible for building qbXML requests, and handling the qbXML responses that QuickBooks sends back.
 
