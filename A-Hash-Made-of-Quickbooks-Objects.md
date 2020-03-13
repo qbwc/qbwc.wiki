@@ -5,7 +5,7 @@ I just used it while messing around with the idea of making a library out of all
 #### Disclaimer ####
 All values here come from: \
  https://developer.intuit.com/app/developer/qbdesktop/docs/additional-reference/quickbooks-objects-and-operations-accessible-with-the-sdk#objects-and-operations-accessible-in-quickbooks-desktop-edition \
-However in order to get them all into a hash format I had to change some things slightly. I can't remember what I changed entirely, but I know that there were names such as **Todo** which is now **Tod** and others that were changed slightly. In the event this is actually used I would really recommend checking the actual names of different entities just in case.
+However in order to get them all into a hash format I had to change some things ~~slightly~~ a fair bit. I can't remember what I changed entirely, but I know that there were names such as **Todo** which is now **Tod** and others that were changed to follow CamelCase/etc. In the event this is actually used I would really recommend checking the actual names of different entities just in case.
 
 ## The Hash ##
 ```ruby
